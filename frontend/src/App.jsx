@@ -1,31 +1,19 @@
-import { useEffect } from "react";
+import Settings from "./pages/Settings";
+import Reports from "./pages/Reports";
+import Analytics from "./pages/Analytics";
+import PullRequests from "./pages/PullRequests";
+import CommitDetails from "./pages/CommitDetails";
 import Commits from "./pages/Commits";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
-  useNavigate,
 } from "react-router-dom";
 
 import Repositories from "./pages/Repositories";
 import DashboardLayout from "./components/layouts/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
-
-// Refresh par Dashboard redirect
-function RefreshRedirect() {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const navigationEntry = performance.getEntriesByType("navigation")[0];
-
-    if (navigationEntry?.type === "reload") {
-      navigate("/dashboard", { replace: true });
-    }
-  }, [navigate]);
-
-  return null;
-}
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -56,8 +44,6 @@ function PlaceholderPage({ title, description }) {
 export default function App() {
   return (
     <BrowserRouter>
-      <RefreshRedirect />
-
       <Routes>
         <Route element={<DashboardLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
@@ -65,51 +51,23 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
 
           <Route path="/commits" element={<Commits />} />
+          <Route path="/commits/:sha" element={<CommitDetails />} />
+          
+          <Route path="/pull-requests" element={<PullRequests />} />
 
-          <Route
-            path="/pull-requests"
-            element={
-              <PlaceholderPage
-                title="Pull Requests"
-                description="Review pull requests and AI summaries."
-              />
-            }
-          />
+          
 
-          <Route
-            path="/analytics"
-            element={
-              <PlaceholderPage
-                title="Analytics"
-                description="Understand development activity and repository trends."
-              />
-            }
-          />
+          <Route path="/analytics" element={<Analytics />} />
 
-          <Route
-            path="/reports"
-            element={
-              <PlaceholderPage
-                title="Reports"
-                description="Generate repository activity reports."
-              />
-            }
-          />
+          <Route path="/reports" element={<Reports />} />
 
-          <Route
-            path="/settings"
-            element={
-              <PlaceholderPage
-                title="Settings"
-                description="Manage workspace preferences."
-              />
-            }
-          />
+          <Route path="/settings" element={<Settings />} />
 
           <Route
             path="/repositories"
             element={<Repositories />}
           />
+          
 
           <Route
             path="*"

@@ -77,17 +77,36 @@ export default function Topbar({ onMenuClick }) {
   const searchRef = useRef(null);
   const containerRef = useRef(null);
 
-  const filteredResults = searchItems.filter((item) => {
+const filteredResults = searchItems
+  .map((item) => {
     const searchText = query.toLowerCase().trim();
+    const title = item.title.toLowerCase();
+    const description = item.description.toLowerCase();
+    const keywords = item.keywords.toLowerCase();
 
-    if (!searchText) return false;
+    let score = 0;
 
-    return (
-      item.title.toLowerCase().includes(searchText) ||
-      item.description.toLowerCase().includes(searchText) ||
-      item.keywords.toLowerCase().includes(searchText)
-    );
-  });
+    if (!searchText) return { ...item, score: 0 };
+
+    // Highest priority: exact title match
+    if (title === searchText) score += 100;
+
+    // Title starts with search
+    if (title.startsWith(searchText)) score += 50;
+
+    // Title contains search
+    if (title.includes(searchText)) score += 30;
+
+    // Description match
+    if (description.includes(searchText)) score += 10;
+
+    // Keyword match
+    if (keywords.includes(searchText)) score += 5;
+
+    return { ...item, score };
+  })
+  .filter((item) => query.trim() && item.score > 0)
+  .sort((a, b) => b.score - a.score);
 
   // Ctrl + K / Cmd + K to open search
   useEffect(() => {
@@ -132,24 +151,40 @@ export default function Topbar({ onMenuClick }) {
     setSelectedIndex(0);
   };
 
-  const handleSearchKeyDown = (e) => {
-    if (e.key === "ArrowDown") {
+const handleSearchKeyDown = (e) => {
+  if (filteredResults.length === 0) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
-      setSelectedIndex((prev) =>
-        Math.min(prev + 1, filteredResults.length - 1)
-      );
     }
+    return;
+  }
 
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      setSelectedIndex((prev) => Math.max(prev - 1, 0));
-    }
+  if (e.key === "ArrowDown") {
+    e.preventDefault();
 
-    if (e.key === "Enter" && filteredResults.length > 0) {
-      e.preventDefault();
-      openResult(filteredResults[selectedIndex]);
+    setSelectedIndex((prev) =>
+      prev >= filteredResults.length - 1 ? 0 : prev + 1
+    );
+  }
+
+  if (e.key === "ArrowUp") {
+    e.preventDefault();
+
+    setSelectedIndex((prev) =>
+      prev <= 0 ? filteredResults.length - 1 : prev - 1
+    );
+  }
+
+  if (e.key === "Enter") {
+    e.preventDefault();
+
+    const selectedItem = filteredResults[selectedIndex];
+
+    if (selectedItem) {
+      openResult(selectedItem);
     }
-  };
+  }
+};
 
   return (
     <header className="sticky top-0 z-20 flex min-h-[64px] items-center justify-between gap-3 border-b border-[#E4E2DA] bg-[#F5F3EE] px-4 sm:px-5 md:min-h-[72px] md:px-8">
@@ -166,15 +201,13 @@ export default function Topbar({ onMenuClick }) {
       {/* Right section */}
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         {/* Search */}
-        <div ref={containerRef} className="relative hidden md:block">
+        <div ref={containerRef} className="relative min-w-0 flex-1 md:flex-none">
           <div className="flex h-9 items-center gap-2 border border-[#E4E2DA] bg-white px-3 transition focus-within:border-[#527A62]">
-            <Search size={15} className="shrink-0 text-[#777B75]" />
-
             <input
               ref={searchRef}
               type="text"
               value={query}
-              placeholder="Search workspace..."
+              placeholder="Search..."
               onChange={(e) => {
                 setQuery(e.target.value);
                 setIsOpen(true);
@@ -184,7 +217,7 @@ export default function Topbar({ onMenuClick }) {
                 if (query.trim()) setIsOpen(true);
               }}
               onKeyDown={handleSearchKeyDown}
-              className="w-[180px] bg-transparent text-xs text-[#202824] outline-none placeholder:text-[#92958E]"
+              className="w-full min-w-0 bg-transparent text-sm text-[#202824] outline-none placeholder:text-[#92958E] md:w-[180px] md:text-xs"
             />
 
             {query ? (
@@ -199,11 +232,7 @@ export default function Topbar({ onMenuClick }) {
               >
                 <X size={14} />
               </button>
-            ) : (
-              <kbd className="ml-2 whitespace-nowrap border border-[#E4E2DA] px-1.5 py-0.5 text-[10px] text-[#777B75]">
-                Ctrl K
-              </kbd>
-            )}
+            ) : null}
           </div>
 
           {/* Search Results */}
