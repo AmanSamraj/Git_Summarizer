@@ -266,3 +266,28 @@ export async function getCommitDetails(owner, repo, sha) {
     html_url: commit.html_url,
   };
 }
+
+export async function getRepositoryReadme(owner, repo) {
+  const validRepository = validateRepository(owner, repo);
+
+  try {
+    const data = await githubRequest(
+      `/repos/${encodeURIComponent(validRepository.owner)}/${encodeURIComponent(validRepository.repo)}/readme`
+    );
+
+    if (!data.content) {
+      return "";
+    }
+
+    return Buffer.from(data.content, "base64").toString("utf-8");
+  } catch (error) {
+    if (
+      error.message.includes("not found") ||
+      error.message.includes("404")
+    ) {
+      return "";
+    }
+
+    throw error;
+  }
+}

@@ -6,6 +6,7 @@ import cors from "cors";
 import healthRoutes from "./routes/health.routes.js";
 import repositoryRoutes from "./routes/repository.routes.js";
 import commitRoutes from "./routes/commit.routes.js";
+import aiRoutes from "./routes/ai.routes.js";
 
 import {
   notFoundHandler,
@@ -23,12 +24,13 @@ const allowedOrigins = (
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Requests from Postman and server-to-server tools have no origin.
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
 
-      return callback(new Error("This frontend origin is not allowed by CORS."));
+      return callback(
+        new Error("This frontend origin is not allowed by CORS.")
+      );
     },
   })
 );
@@ -45,6 +47,7 @@ app.get("/", (req, res) => {
 app.use("/api/health", healthRoutes);
 app.use("/api/repositories", repositoryRoutes);
 app.use("/api/commits", commitRoutes);
+app.use("/api/summary", aiRoutes);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
