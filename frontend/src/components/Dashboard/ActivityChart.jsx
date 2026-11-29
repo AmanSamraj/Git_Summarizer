@@ -21,7 +21,7 @@ const activityData = [
 
 export default function ActivityChart() {
   return (
-    <div className="h-[280px] w-full">
+    <div className="h-[240px] w-full sm:h-[280px]">
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={activityData} margin={{ top: 10, right: 8, left: -20, bottom: 0 }}>
           <defs>

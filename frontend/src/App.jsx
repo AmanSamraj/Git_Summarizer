@@ -1,4 +1,5 @@
 
+import Commits from "./pages/Commits";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Repositories from "./pages/Repositories";
 import DashboardLayout from "./components/layouts/DashboardLayout";
@@ -39,15 +40,7 @@ export default function App() {
 
           <Route path="/dashboard" element={<Dashboard />} />
 
-          <Route
-            path="/commits"
-            element={
-              <PlaceholderPage
-                title="Commits"
-                description="Explore repository commit history."
-              />
-            }
-          />
+          <Route path="/commits" element={<Commits />} />
 
           <Route
             path="/pull-requests"

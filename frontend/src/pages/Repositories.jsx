@@ -88,7 +88,7 @@ function RepositoryResult({ repository }) {
                 </span>
               </div>
 
-              <p className="mt-1 text-sm text-[#777B75]">
+              <p className="mt-1 break-words text-sm text-[#777B75]">
                 {repository.description || "No repository description provided."}
               </p>
             </div>
@@ -337,7 +337,7 @@ export default function Repositories() {
       {/* Successful analysis */}
       {repository && (
         <div className="mt-5">
-          <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-sm text-[#527A62]">
               <CheckCircle2 size={16} />
               Analysis completed successfully

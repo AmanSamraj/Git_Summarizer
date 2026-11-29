@@ -33,10 +33,12 @@ const navigation = [
   },
 ];
 
-export default function Sidebar({ collapsed, setCollapsed }) {
+export default function Sidebar({ collapsed, setCollapsed, mobileOpen, setMobileOpen }) {
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex flex-col border-r border-[#E4E2DA] bg-[#FAF9F6] transition-all duration-200 ${
+      className={`fixed inset-y-0 left-0 z-40 flex w-[248px] flex-col border-r border-[#E4E2DA] bg-[#FAF9F6] transition-all duration-200 md:translate-x-0 ${
+        mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+      } ${
         collapsed ? "w-[76px]" : "w-[248px]"
       }`}
     >
@@ -71,6 +73,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
                 <NavLink
                   key={path}
                   to={path}
+                  onClick={() => setMobileOpen(false)}
                   title={collapsed ? name : undefined}
                   className={({ isActive }) =>
                     `flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] transition-colors ${
@@ -95,6 +98,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
       <div className="border-t border-[#E4E2DA] p-3">
         <NavLink
           to="/settings"
+          onClick={() => setMobileOpen(false)}
           title={collapsed ? "Settings" : undefined}
           className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] text-[#72776F] hover:bg-[#EEEEE8] ${
             collapsed ? "justify-center" : ""
@@ -106,7 +110,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
 
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="mt-2 flex w-full items-center justify-center rounded-lg py-2 text-[#92958E] transition hover:bg-[#EEEEE8] hover:text-[#202824]"
+          className="mt-2 hidden w-full items-center justify-center rounded-lg py-2 text-[#92958E] transition hover:bg-[#EEEEE8] hover:text-[#202824] md:flex"
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
         >
           {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
