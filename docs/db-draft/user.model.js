@@ -1,17 +1,23 @@
 const db = require("../db");
 
-function create({ username, email }) {
-  const stmt = db.prepare(`INSERT INTO users (username, email) VALUES (?, ?)`);
-  const result = stmt.run(username ?? null, email ?? null);
-  return result.lastInsertRowid;
+async function create({ username, email }) {
+  const result = await db.query(
+    `INSERT INTO users (username, email) VALUES ($1, $2) RETURNING id`,
+    [username, email],
+  );
+  return result.rows[0].id;
 }
 
-function findByEmail(email) {
-  return db.prepare(`SELECT * FROM users WHERE email = ?`).get(email);
+async function findByEmail(email) {
+  const result = await db.query(`SELECT * FROM users WHERE email = $1`, [
+    email,
+  ]);
+  return result.rows[0] || null;
 }
 
-function findById(id) {
-  return db.prepare(`SELECT * FROM users WHERE id = ?`).get(id);
+async function findById(id) {
+  const result = await db.query(`SELECT * FROM users WHERE id = $1`, [id]);
+  return result.rows[0] || null;
 }
 
 module.exports = { create, findByEmail, findById };

@@ -1,19 +1,9 @@
-const Database = require("better-sqlite3");
-const path = require("path");
-const fs = require("fs");
+const { Pool } = require("pg");
 require("dotenv").config();
 
-const dbPath = path.resolve(
-  __dirname,
-  "../../",
-  process.env.DATABASE_URL || "./data/gitsummarizer.db",
-);
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: { rejectUnauthorized: false }, // Supabase के लिए ज़रूरी
+});
 
-const dataDir = path.dirname(dbPath);
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
-
-const db = new Database(dbPath);
-db.pragma("journal_mode = WAL");
-db.pragma("foreign_keys = ON");
-
-module.exports = db;
+module.exports = pool;

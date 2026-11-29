@@ -1,29 +1,29 @@
 CREATE TABLE IF NOT EXISTS users (
-  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  id          SERIAL PRIMARY KEY,
   username    TEXT UNIQUE,
   email       TEXT UNIQUE,
-  created_at  TEXT DEFAULT (datetime('now'))
+  created_at  TIMESTAMP DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS search_history (
-  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  id           SERIAL PRIMARY KEY,
   user_id      INTEGER,
   repo_url     TEXT NOT NULL,
   owner        TEXT NOT NULL,
   repo_name    TEXT NOT NULL,
   commit_hash  TEXT,
-  summary_json TEXT,
-  created_at   TEXT DEFAULT (datetime('now')),
+  summary_json JSONB,
+  created_at   TIMESTAMP DEFAULT NOW(),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS saved_summaries (
-  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  id           SERIAL PRIMARY KEY,
   user_id      INTEGER,
   repo_url     TEXT NOT NULL,
   title        TEXT,
-  summary_json TEXT NOT NULL,
-  created_at   TEXT DEFAULT (datetime('now')),
+  summary_json JSONB NOT NULL,
+  created_at   TIMESTAMP DEFAULT NOW(),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
 );
 
