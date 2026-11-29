@@ -1,9 +1,31 @@
-
+import { useEffect } from "react";
 import Commits from "./pages/Commits";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+  useNavigate,
+} from "react-router-dom";
+
 import Repositories from "./pages/Repositories";
 import DashboardLayout from "./components/layouts/DashboardLayout";
 import Dashboard from "./pages/Dashboard";
+
+// Refresh par Dashboard redirect
+function RefreshRedirect() {
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const navigationEntry = performance.getEntriesByType("navigation")[0];
+
+    if (navigationEntry?.type === "reload") {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [navigate]);
+
+  return null;
+}
 
 function PlaceholderPage({ title, description }) {
   return (
@@ -34,6 +56,8 @@ function PlaceholderPage({ title, description }) {
 export default function App() {
   return (
     <BrowserRouter>
+      <RefreshRedirect />
+
       <Routes>
         <Route element={<DashboardLayout />}>
           <Route index element={<Navigate to="/dashboard" replace />} />
@@ -82,11 +106,15 @@ export default function App() {
             }
           />
 
-          <Route 
-              path="/repositories" 
-              element={<Repositories />} />
+          <Route
+            path="/repositories"
+            element={<Repositories />}
+          />
 
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="*"
+            element={<Navigate to="/dashboard" replace />}
+          />
         </Route>
       </Routes>
     </BrowserRouter>
