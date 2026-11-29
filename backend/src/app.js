@@ -4,36 +4,49 @@ import express from "express";
 import cors from "cors";
 
 import healthRoutes from "./routes/health.routes.js";
+import repositoryRoutes from "./routes/repository.routes.js";
+import commitRoutes from "./routes/commit.routes.js";
+
+import {
+  notFoundHandler,
+  errorHandler,
+} from "./middleware/error.middleware.js";
 
 const app = express();
 
-// Allow the frontend to communicate with the backend
+const allowedOrigins = (
+  process.env.FRONTEND_URL || "http://localhost:5173"
+)
+  .split(",")
+  .map((origin) => origin.trim());
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || "http://localhost:5173"
+    origin: (origin, callback) => {
+      // Requests from Postman and server-to-server tools have no origin.
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("This frontend origin is not allowed by CORS."));
+    },
   })
 );
 
-// Allow the backend to read JSON data
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
 
-// Welcome route
 app.get("/", (req, res) => {
   res.status(200).json({
     success: true,
-    message: "Welcome to GitSummarizer Backend API"
+    message: "Welcome to GitSummarizer Backend API",
   });
 });
 
-// Health check route
 app.use("/api/health", healthRoutes);
+app.use("/api/repositories", repositoryRoutes);
+app.use("/api/commits", commitRoutes);
 
-// Handle routes that do not exist
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "API route not found"
-  });
-});
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
