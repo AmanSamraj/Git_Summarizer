@@ -28,7 +28,6 @@ export default function DashboardLayout() {
       )}
 
       <div
-        className="min-h-screen transition-[margin] duration-200"
         className="min-h-screen transition-[margin] duration-200 md:ml-[var(--sidebar-width)]"
         style={{ "--sidebar-width": sidebarWidth }}
       >

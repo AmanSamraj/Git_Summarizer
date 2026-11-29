@@ -105,3 +105,62 @@ a {
 ::-webkit-scrollbar-track {
   background: transparent;
 }
+
+/* Small-screen layout safeguards for the dashboard and its data views. */
+@media (max-width: 639px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  #root {
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  main {
+    min-width: 0;
+  }
+
+  main h1 {
+    font-size: clamp(1.5rem, 7vw, 1.875rem);
+    line-height: 1.2;
+  }
+
+  main input,
+  main select,
+  main textarea {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+  }
+
+  main button,
+  main a {
+    touch-action: manipulation;
+  }
+
+  main section,
+  main article {
+    min-width: 0;
+  }
+
+  main [class*="grid"] > * {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  header {
+    padding-left: 0.625rem !important;
+    padding-right: 0.625rem !important;
+  }
+
+  main {
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  main .p-5 {
+    padding: 1rem;
+  }
+}
