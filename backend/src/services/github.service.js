@@ -291,3 +291,52 @@ export async function getRepositoryReadme(owner, repo) {
     throw error;
   }
 }
+export async function getRepositoryPullRequests(
+  owner,
+  repo,
+  state = "all",
+  page = 1
+) {
+  const validRepository = validateRepository(owner, repo);
+
+  const allowedStates = ["open", "closed", "all"];
+
+  if (!allowedStates.includes(state)) {
+    throw new Error("Pull request state must be open, closed, or all.");
+  }
+
+  const safePage = Math.max(1, Number(page) || 1);
+
+  const pullRequests = await githubRequest(
+    `/repos/${encodeURIComponent(validRepository.owner)}/${encodeURIComponent(validRepository.repo)}/pulls?state=${state}&per_page=30&page=${safePage}&sort=updated&direction=desc`
+  );
+
+  return pullRequests.map((item) => {
+    let status = "Open";
+
+    if (item.merged_at) {
+      status = "Merged";
+    } else if (item.state === "closed") {
+      status = "Closed";
+    }
+
+    return {
+      id: item.id,
+      number: item.number,
+      title: item.title,
+      body: item.body || "",
+      author: item.user?.login || "Unknown",
+      authorAvatar: item.user?.avatar_url || null,
+      status,
+      state: item.state,
+      branch: item.head?.ref || "",
+      base: item.base?.ref || "",
+      createdAt: item.created_at,
+      updatedAt: item.updated_at,
+      closedAt: item.closed_at,
+      mergedAt: item.merged_at,
+      htmlUrl: item.html_url,
+      labels: (item.labels || []).map((label) => label.name),
+    };
+  });
+}

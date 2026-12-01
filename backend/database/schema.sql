@@ -43,3 +43,45 @@ ON saved_summaries(user_id);
 
 CREATE INDEX IF NOT EXISTS idx_saved_summaries_created_at
 ON saved_summaries(created_at DESC);
+
+-- Store repositories connected to the workspace
+CREATE TABLE IF NOT EXISTS tracked_repositories (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    repository_name VARCHAR(255) NOT NULL,
+    repository_full_name VARCHAR(255) NOT NULL UNIQUE,
+    repository_url TEXT NOT NULL,
+    description TEXT,
+    language VARCHAR(100),
+    stars INTEGER NOT NULL DEFAULT 0,
+    forks INTEGER NOT NULL DEFAULT 0,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Store workspace settings as JSON
+CREATE TABLE IF NOT EXISTS workspace_settings (
+    id INTEGER PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+    settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- Insert default settings only if they do not exist
+INSERT INTO workspace_settings (id, settings)
+VALUES (
+    1,
+    '{
+        "workspaceName": "Git Summarizer Workspace",
+        "displayName": "Developer",
+        "defaultRepository": "facebook/react",
+        "autoAnalyze": true,
+        "showDemoData": false,
+        "summaryStyle": "Simple",
+        "explanationLevel": "Beginner friendly",
+        "includeRisks": true,
+        "includeImpact": true,
+        "theme": "Light",
+        "compactMode": false,
+        "showAnimations": true
+    }'::jsonb
+)
+ON CONFLICT (id) DO NOTHING;
