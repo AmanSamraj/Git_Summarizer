@@ -1,49 +1,51 @@
 const db = require("../db");
 
-function create({ userId, repoUrl, owner, repoName, commitHash, summary }) {
-  const stmt = db.prepare(`
-    INSERT INTO search_history
+async function create({
+  userId,
+  repoUrl,
+  owner,
+  repoName,
+  commitHash,
+  summary,
+}) {
+  const result = await db.query(
+    `INSERT INTO search_history
       (user_id, repo_url, owner, repo_name, commit_hash, summary_json)
-    VALUES (?, ?, ?, ?, ?, ?)
-  `);
-  const result = stmt.run(
-    userId ?? null,
-    repoUrl,
-    owner,
-    repoName,
-    commitHash ?? null,
-    JSON.stringify(summary ?? null),
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id`,
+    [
+      userId ?? null,
+      repoUrl,
+      owner,
+      repoName,
+      commitHash ?? null,
+      summary ?? null,
+    ],
   );
-  return result.lastInsertRowid;
+  return result.rows[0].id;
 }
 
-function findByUser(userId) {
-  const rows = db
-    .prepare(
-      `SELECT * FROM search_history WHERE user_id = ? ORDER BY created_at DESC`,
-    )
-    .all(userId);
-  return rows.map(parseRow);
+async function findByUser(userId) {
+  const result = await db.query(
+    `SELECT * FROM search_history WHERE user_id = $1 ORDER BY created_at DESC`,
+    [userId],
+  );
+  return result.rows;
 }
 
-function findByRepo(repoUrl) {
-  const rows = db
-    .prepare(
-      `SELECT * FROM search_history WHERE repo_url = ? ORDER BY created_at DESC`,
-    )
-    .all(repoUrl);
-  return rows.map(parseRow);
+async function findByRepo(repoUrl) {
+  const result = await db.query(
+    `SELECT * FROM search_history WHERE repo_url = $1 ORDER BY created_at DESC`,
+    [repoUrl],
+  );
+  return result.rows;
 }
 
-function deleteById(id) {
-  return db.prepare(`DELETE FROM search_history WHERE id = ?`).run(id);
-}
-
-function parseRow(row) {
-  return {
-    ...row,
-    summary_json: row.summary_json ? JSON.parse(row.summary_json) : null,
-  };
+async function deleteById(id) {
+  const result = await db.query(`DELETE FROM search_history WHERE id = $1`, [
+    id,
+  ]);
+  return result.rowCount;
 }
 
 module.exports = { create, findByUser, findByRepo, deleteById };
