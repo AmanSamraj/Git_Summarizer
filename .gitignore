@@ -1,11 +1,14 @@
+# node_modules/
+# .env
+# .env.local
+# *.db
+# *.sqlite
+# server/data/*.db
+# dist/
+# build/
+# *.log
+# .vscode/
+# .DS_Store
+
 node_modules/
-.env
-.env.local
-*.db
-*.sqlite
-server/data/*.db
-dist/
-build/
-*.log
-.vscode/
-.DS_Store
+**/node_modules/
